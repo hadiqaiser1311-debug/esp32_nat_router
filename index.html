@@ -1,85 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESP32 NAT Router Web Installer</title>
-    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-    <style>
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            display: flex; justify-content: center; align-items: center; min-height: 100vh; 
-            margin: 0; background-color: #f0f2f5; color: #1c1e21;
-        }
-        .container { 
-            background: white; padding: 40px; border-radius: 16px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; max-width: 450px; 
-        }
-        h1 { margin-bottom: 10px; font-size: 24px; }
-        p { line-height: 1.5; color: #606770; margin-bottom: 20px; }
-        .chip-list { font-size: 0.85em; color: #8e8e8e; margin-bottom: 25px; }
-        .links { margin-bottom: 30px; }
-        .links a { color: #007bff; text-decoration: none; font-size: 14px; font-weight: 500; }
-        .links a:hover { text-decoration: underline; }
-        esp-web-install-button { --esp-tools-button-border-radius: 8px; }
-        button { 
-            background-color: #007bff; color: white; border: none; 
-            padding: 12px 24px; font-weight: 600; border-radius: 8px; cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover { background-color: #0056b3; }
-        .variant-select { margin-bottom: 20px; }
-        .variant-select select {
-            padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd;
-            font-size: 14px; margin-top: 6px; width: 100%; max-width: 340px;
-        }
-        .footer { margin-top: 25px; font-size: 12px; color: #bcc0c4; line-height: 1.4; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>NetGuard · ESP32 Router Installer</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364e;--muted:#a8b6ca;--text:#f3f7ff;--blue:#63a6ff;--green:#65d6a1}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#203b61 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
+    main{width:min(100%,760px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#438cf2,#65d6a1);display:grid;place-items:center;color:#071323;font-weight:900;font-size:20px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:8px 0 12px;letter-spacing:-.035em}.intro{color:var(--muted);max-width:62ch;margin:0 0 24px}
+    .panel{background:linear-gradient(180deg,#16243a,#111c2e);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px #0005}
+    label{display:block;font-weight:700;margin:0 0 8px}select{width:100%;background:#0b1525;color:var(--text);border:1px solid #3a4c67;border-radius:12px;padding:14px;font:inherit;margin-bottom:18px}
+    esp-web-install-button{display:block}esp-web-install-button button{width:100%;border:0;border-radius:12px;padding:15px 20px;background:linear-gradient(90deg,#4e9bff,#65d6a1);color:#061426;font:800 16px system-ui;cursor:pointer}esp-web-install-button button:hover{filter:brightness(1.07)}esp-web-install-button button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .note{margin:18px 0 0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.tile{border:1px solid var(--line);border-radius:13px;padding:13px;background:#0d1829}.tile b{display:block;font-size:13px}.tile span{font-size:12px;color:var(--muted)}
+    .warning{margin-top:18px;border-left:3px solid #e6b45f;padding:10px 13px;background:#332a1c55;color:#f1d9ae;font-size:13px}.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}.links a{color:#9bc6ff;text-decoration:none}.links a:hover{text-decoration:underline}.footer{margin-top:20px;text-align:center;color:#8090a8;font-size:12px}
+    @media(max-width:560px){body{padding:16px}.grid{grid-template-columns:1fr}.brand{margin-bottom:16px}}
+  </style>
 </head>
 <body>
-
-    <div class="container">
-        <h1>ESP32 NAT Router</h1>
-        <p>Flash the NAT Router firmware directly to your device via the browser. No command line or Python installation required.</p>
-        
-        <div class="links">
-            <a id="docs" href="https://github.com/martin-ger/esp32_nat_router/wiki" target="_blank" rel="noopener">View Project Documentation →</a>
-        </div>
-
-        <div class="chip-list">
-            <strong>Supported hardware:</strong><br>
-            ESP32, ESP32-C3, ESP32-C5, ESP32-C6, ESP32-S3, WT32-ETH01, Olimex ESP32-POE-ISO
-        </div>
-
-        <div class="variant-select">
-            <label for="variant"><strong>Firmware variant:</strong></label><br>
-            <select id="variant" onchange="document.querySelector('esp-web-install-button').setAttribute('manifest', this.value)">
-                <option value="./manifest_esp32_wifi.json">ESP32 / ESP32-Cx / ESP32-S3 (WiFi Uplink)</option>
-                <option value="./manifest_wt32_eth01.json">WT32-ETH01 (Ethernet Uplink)</option>
-                <option value="./manifest_esp32_poe_iso.json">Olimex ESP32-POE-ISO (Ethernet Uplink, PoE)</option>
-            </select>
-        </div>
-
-        <esp-web-install-button manifest="./manifest_esp32_wifi.json">
-            <button slot="activate">Connect & Install</button>
-        </esp-web-install-button>
-
-        <div class="footer">
-            Recommended: Chrome, Edge, or Opera.<br>
-            Ensure all other serial monitors are closed.<br>
-            Includes NetGuard ad blocking. Based on
-            <a href="https://github.com/martin-ger/esp32_nat_router" target="_blank" rel="noopener" style="color:inherit">martin-ger/esp32_nat_router</a>.
-        </div>
+<main>
+  <div class="brand"><div class="mark" aria-hidden="true">N</div><div><div class="eyebrow">NetGuard project</div><strong>ESP32 NAT Router</strong></div></div>
+  <h1>Install your router firmware.</h1>
+  <p class="intro">Flash a supported ESP32 router board directly from this page. Connect over USB, choose the firmware family, and follow the installer prompts.</p>
+  <section class="panel" aria-labelledby="install-heading">
+    <h2 id="install-heading">Firmware installer</h2>
+    <label for="variant">Choose your board / firmware</label>
+    <select id="variant">
+      <option value="./manifest_esp32_wifi.json">ESP32, ESP32-C3, C5, C6 or S3 — Wi-Fi uplink</option>
+      <option value="./manifest_wt32_eth01.json">WT32-ETH01 — Ethernet uplink</option>
+      <option value="./manifest_esp32_poe_iso.json">Olimex ESP32-POE-ISO — Ethernet / PoE</option>
+    </select>
+    <esp-web-install-button id="installer" manifest="./manifest_esp32_wifi.json">
+      <button slot="activate" type="button">Connect USB &amp; Install</button>
+    </esp-web-install-button>
+    <p class="note">Use a USB data cable. Close Arduino Serial Monitor and other apps using the serial port before connecting.</p>
+    <div class="grid" aria-label="Supported hardware">
+      <div class="tile"><b>ESP32 family</b><span>ESP32 · C3 · C5 · C6 · S3</span></div>
+      <div class="tile"><b>Ethernet boards</b><span>WT32-ETH01 · Olimex POE-ISO</span></div>
+      <div class="tile"><b>Browser</b><span>Chrome or Edge on desktop</span></div>
     </div>
-
-    <script>
-        // On GitHub Pages, point the documentation link at this repository
-        const host = location.hostname, repo = location.pathname.split('/')[1];
-        if (host.endsWith('.github.io') && repo) {
-            document.getElementById('docs').href =
-                `https://github.com/${host.split('.')[0]}/${repo}#readme`;
-        }
-    </script>
-
+    <div class="warning"><strong>Before you flash:</strong> installation may erase existing settings and data on the device. Confirm the selected board and do not disconnect USB during flashing.</div>
+  </section>
+  <nav class="links" aria-label="Project links">
+    <a id="repo-link" href="https://github.com/hadiqaiser1311-debug/esp32_nat_router">Source code &amp; releases ↗</a>
+    <a id="docs-link" href="https://github.com/hadiqaiser1311-debug/esp32_nat_router/blob/master/NETGUARD.md">NetGuard features ↗</a>
+    <a href="https://github.com/martin-ger/esp32_nat_router/wiki/Installation">Installation help ↗</a>
+  </nav>
+  <div class="footer">NetGuard · Browser flashing uses ESP Web Tools and Web Serial. Firmware is provided by this repository.</div>
+</main>
+<script>
+  const variant = document.getElementById('variant');
+  const installer = document.getElementById('installer');
+  variant.addEventListener('change', () => installer.setAttribute('manifest', variant.value));
+  // Keep links correct if this page is hosted under a GitHub Pages project path.
+  const host = location.hostname;
+  if (host.endsWith('.github.io')) {
+    const owner = host.slice(0, -'.github.io'.length);
+    const pathParts = location.pathname.split('/').filter(Boolean);
+    const project = pathParts[0] || 'esp32_nat_router';
+    const base = 'https://github.com/' + owner + '/' + project;
+    document.getElementById('repo-link').href = base;
+    document.getElementById('docs-link').href = base + '/blob/master/NETGUARD.md';
+  }
+</script>
 </body>
 </html>
