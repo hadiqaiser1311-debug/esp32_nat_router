@@ -72,6 +72,7 @@
 #include "syslog_client.h"
 #include "oled_display.h"
 #include "led_strip_status.h"
+#include "netguard_esp.h"
 #if !defined(CONFIG_IDF_TARGET_ESP32C5)
 #include "mdns.h"
 #endif
@@ -1752,6 +1753,7 @@ void app_main(void)
     esp_console_register_help_command();
     register_system();
     register_router();
+    netguard_init();
 
 #if CONFIG_MQTT_HOMEASSISTANT
     mqtt_ha_init();

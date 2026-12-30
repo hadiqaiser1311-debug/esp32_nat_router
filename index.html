@@ -43,7 +43,7 @@
         <p>Flash the NAT Router firmware directly to your device via the browser. No command line or Python installation required.</p>
         
         <div class="links">
-            <a href="https://github.com/martin-ger/esp32_nat_router/wiki" target="_blank">View Project Documentation →</a>
+            <a id="docs" href="https://github.com/martin-ger/esp32_nat_router/wiki" target="_blank" rel="noopener">View Project Documentation →</a>
         </div>
 
         <div class="chip-list">
@@ -66,9 +66,20 @@
 
         <div class="footer">
             Recommended: Chrome, Edge, or Opera.<br>
-            Ensure all other serial monitors are closed.
+            Ensure all other serial monitors are closed.<br>
+            Includes NetGuard ad blocking. Based on
+            <a href="https://github.com/martin-ger/esp32_nat_router" target="_blank" rel="noopener" style="color:inherit">martin-ger/esp32_nat_router</a>.
         </div>
     </div>
+
+    <script>
+        // On GitHub Pages, point the documentation link at this repository
+        const host = location.hostname, repo = location.pathname.split('/')[1];
+        if (host.endsWith('.github.io') && repo) {
+            document.getElementById('docs').href =
+                `https://github.com/${host.split('.')[0]}/${repo}#readme`;
+        }
+    </script>
 
 </body>
 </html>

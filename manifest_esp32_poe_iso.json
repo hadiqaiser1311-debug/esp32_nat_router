@@ -1,6 +1,6 @@
 {
   "name": "ESP32 NAT Router",
-  "version": "2.5.0",
+  "version": "2.5.0-netguard",
   "new_install_prompt_erase": true,
   "builds": [
     {

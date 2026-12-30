@@ -44,6 +44,7 @@
 #include "acl.h"
 #include "remote_console.h"
 #include "cJSON.h"
+#include "netguard_esp.h"
 #include "esp_ota_ops.h"
 #include "esp_app_format.h"
 #include "esp_app_desc.h"
@@ -448,7 +449,7 @@ extern bool xchacha20poly1305_decrypt(uint8_t *dst, const uint8_t *src, size_t s
  * plus the JSON envelope headers (~100 bytes).
  * Max plaintext 8 192 B → cipher 8 208 B → base64 ~10 944 B → total ~11 100 B.
  * Use 16 384 as the import limit to cover both plain and encrypted files. */
-#define CONFIG_IMPORT_MAX_SIZE 16384
+#define CONFIG_IMPORT_MAX_SIZE 32768
 
 static char *bytes_to_hex(const uint8_t *src, size_t len)
 {
@@ -3800,6 +3801,8 @@ static httpd_uri_t vpnp = {
     .handler   = vpn_get_handler,
 };
 
+#include "guard_web.inc"
+
 static esp_err_t captive_redirect_handler(httpd_req_t *req, httpd_err_code_t err);
 
 httpd_handle_t start_webserver(uint16_t port)
@@ -3808,7 +3811,7 @@ httpd_handle_t start_webserver(uint16_t port)
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = port;
     config.stack_size = 16384;  // Large stack needed for mappings page with 3x 2KB HTML buffers
-    config.max_uri_handlers = 14;
+    config.max_uri_handlers = 18;
     config.max_uri_len = 1024;
     config.open_fn = http_open_fn;
     /* Fail a stalled send/recv fast (default 5s) so an abandoned connection
@@ -3857,6 +3860,9 @@ httpd_handle_t start_webserver(uint16_t port)
         httpd_register_uri_handler(server, &config_importp);
         httpd_register_uri_handler(server, &vpn_importp);
         httpd_register_uri_handler(server, &ota_uploadp);
+        for (size_t i = 0; i < sizeof(guard_uris) / sizeof(guard_uris[0]); i++) {
+            httpd_register_uri_handler(server, &guard_uris[i]);
+        }
 
 #if CONFIG_ETH_UPLINK
         // In ETH mode, start captive portal if router appears unconfigured

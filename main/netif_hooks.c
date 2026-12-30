@@ -25,6 +25,7 @@
 #include "wifi_config.h"
 #include "vpn_config.h"
 #include "led_strip_status.h"
+#include "netguard_esp.h"
 
 #if CONFIG_ETH_UPLINK
 #include "esp_eth.h"
@@ -570,6 +571,12 @@ static IRAM_ATTR err_t ap_netif_input_hook(struct pbuf *p, struct netif *netif) 
         }
     }
 
+    // NetGuard: ad blocking, client controls, protocol filters
+    if (netguard_ap_input(p, netif, original_ap_netif_linkoutput)) {
+        pbuf_free(p);
+        return ERR_OK;
+    }
+
     // PMTU: send ICMP Fragmentation Needed if client sends a DF packet larger than path MTU
     if (ap_pmtu > 0) {
         send_icmp_frag_needed(p, netif, ap_pmtu);
@@ -619,6 +626,11 @@ static IRAM_ATTR err_t ap_netif_linkoutput_hook(struct netif *netif, struct pbuf
             }
             return ERR_OK;
         }
+    }
+
+    // NetGuard: client controls and DNS rebinding protection
+    if (netguard_ap_output(p)) {
+        return ERR_OK;
     }
 
     // Clamp TCP MSS on SYN/SYN-ACK packets to clients

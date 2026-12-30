@@ -30,8 +30,22 @@ Starting from this code base I started several spin-off projects with slightly d
 - Presence detection and network monitoring in a Home Assistant IoT network
 - Debugging and monitoring of WiFi devices
 
+## Web Installer
+
+[![Open Web Installer](https://img.shields.io/badge/Open-Web_Installer-007bff?style=for-the-badge&logo=espressif&logoColor=white)](https://hadiqaiser1311-debug.github.io/esp32_nat_router/)
+
+Flash this firmware, including [NetGuard ad blocking](NETGUARD.md), from your browser:
+
+1. Open the installer in Chrome, Edge or Opera on a computer.
+2. Connect the board with a USB data cable and close any serial monitor.
+3. Pick the firmware variant, click **Connect & Install**, and choose the serial port.
+
+Installing can erase the board's saved settings. These builds compile and pass emulator
+tests but have not yet been tested on physical hardware.
+
 ## Key Features
 
+- **NetGuard**: DNS ad blocking, parental controls and client protection, see [NETGUARD.md](NETGUARD.md)
 - **NAT Routing**: Full WiFi NAT router with IP forwarding (15+ Mbps throughput)
 - **WireGuard VPN**: Optional VPN tunnel for upstream traffic with automatic MSS clamping and Path MTU
 - **DHCP Reservations**: Assign fixed IPs to specific MAC addresses
@@ -70,7 +84,7 @@ After first boot the ESP32 NAT Router will offer a WiFi network with an open AP 
 
 Flash directly from your browser — no tools or command line required:
 
-**[Open Web Installer](https://martin-ger.github.io/esp32_nat_router/)**
+**[Open Web Installer](https://hadiqaiser1311-debug.github.io/esp32_nat_router/)**
 
 Requires a browser with Web Serial API. Select your firmware variant (WiFi or Ethernet) and click "Connect & Install".
 
